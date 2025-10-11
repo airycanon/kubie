@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::{self, BufReader, IsTerminal};
+use std::io::BufReader;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -159,33 +159,10 @@ impl Default for Prompt {
     }
 }
 
-#[derive(Debug, Clone, clap::ValueEnum, Deserialize)]
-#[clap(rename_all = "lower")]
-#[serde(rename_all = "lowercase")]
-#[derive(Default)]
-pub enum ContextHeaderBehavior {
-    #[default]
-    Auto,
-    Always,
-    Never,
-}
-
-impl ContextHeaderBehavior {
-    pub fn should_print_headers(&self) -> bool {
-        match self {
-            ContextHeaderBehavior::Auto => io::stdout().is_terminal(),
-            ContextHeaderBehavior::Always => true,
-            ContextHeaderBehavior::Never => false,
-        }
-    }
-}
-
 #[derive(Debug, Deserialize, Default)]
 pub struct Behavior {
     #[serde(default)]
     pub validate_namespaces: ValidateNamespacesBehavior,
-    #[serde(default)]
-    pub print_context_in_exec: ContextHeaderBehavior,
 }
 
 #[derive(Debug, Deserialize, Default)]

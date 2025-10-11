@@ -1,7 +1,7 @@
 use anyhow::Result;
 use clap::Parser;
 
-use cmd::meta::Kubie;
+use cmd::meta::{Kubie, SubCommand};
 use settings::Settings;
 use skim::prelude::SkimOptionsBuilder;
 
@@ -50,71 +50,34 @@ fn main() -> Result<()> {
 
     let kubie = Kubie::parse();
 
-    match kubie {
-        Kubie::Context {
-            namespace_name,
-            context_name,
-            kubeconfigs,
-            recursive,
-            global,
-        } => {
-            cmd::context::context(
-                &settings,
-                &skim_options,
-                context_name,
-                namespace_name,
-                kubeconfigs,
-                recursive,
-                global,
-            )?;
-        }
-        Kubie::Namespace {
-            namespace_name,
-            recursive,
-            unset,
-        } => {
-            cmd::namespace::namespace(&settings, &skim_options, namespace_name, recursive, unset)?;
-        }
-        Kubie::Info(info) => {
+    match kubie.command {
+        Some(SubCommand::Info(info)) => {
             cmd::info::info(info)?;
         }
-        Kubie::Exec {
+        Some(SubCommand::Export {
             context_name,
             namespace_name,
-            exit_early,
-            context_headers_flag,
-            args,
-        } => {
-            cmd::exec::exec(
-                &settings,
-                context_name,
-                namespace_name,
-                exit_early,
-                context_headers_flag,
-                args,
-            )?;
+        }) => {
+            cmd::export::export(&settings, context_name, namespace_name)?;
         }
-        Kubie::Lint => {
+        Some(SubCommand::Lint) => {
             cmd::lint::lint(&settings)?;
         }
-        Kubie::Edit { context_name } => {
+        Some(SubCommand::Edit { context_name }) => {
             cmd::edit::edit_context(&settings, &skim_options, context_name)?;
         }
-        Kubie::EditConfig => {
+        Some(SubCommand::EditConfig) => {
             cmd::edit::edit_config(&settings)?;
         }
         #[cfg(feature = "update")]
-        Kubie::Update => {
+        Some(SubCommand::Update) => {
             cmd::update::update()?;
         }
-        Kubie::Delete { context_name } => {
+        Some(SubCommand::Delete { context_name }) => {
             cmd::delete::delete_context(&settings, &skim_options, context_name)?;
         }
-        Kubie::Export {
-            context_name,
-            namespace_name,
-        } => {
-            cmd::export::export(&settings, context_name, namespace_name)?;
+        None => {
+            cmd::default::default(&settings, &skim_options, kubie.default_args)?;
         }
     }
 

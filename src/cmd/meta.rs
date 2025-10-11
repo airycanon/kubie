@@ -1,71 +1,49 @@
 use clap::Parser;
 
-use crate::settings::ContextHeaderBehavior;
-
 #[derive(Debug, Parser)]
 #[clap(version)]
-pub enum Kubie {
-    /// Spawn a shell in the given context. The shell is isolated from other shells.
-    /// Kubie shells can be spawned recursively without any issue.
-    #[clap(name = "ctx")]
-    Context {
-        /// Specify in which namespace of the context the shell is spawned.
-        #[clap(short = 'n', long = "namespace")]
-        namespace_name: Option<String>,
+pub struct Kubie {
+    #[clap(flatten)]
+    pub default_args: DefaultArgs,
 
-        /// Specify files from which to load contexts instead of using the installed ones.
-        #[clap(short = 'f', long = "kubeconfig")]
-        kubeconfigs: Vec<String>,
+    #[clap(subcommand)]
+    pub command: Option<SubCommand>,
+}
 
-        /// Enter the context by spawning a new recursive shell.
-        #[clap(short = 'r', long = "recursive")]
-        recursive: bool,
+#[derive(Debug, Parser)]
+pub struct DefaultArgs {
+    /// Specify in which namespace of the context the shell is spawned.
+    #[clap(short = 'n', long = "namespace")]
+    pub namespace_name: Option<String>,
 
-        /// Update the global kubeconfig instead of spawning a shell.
-        #[clap(short = 'g', long = "global")]
-        global: bool,
+    /// Specify files from which to load contexts instead of using the installed ones.
+    #[clap(short = 'f', long = "kubeconfig")]
+    pub kubeconfigs: Vec<String>,
 
-        /// Name of the context to enter. Use '-' to switch back to the previous context.
-        context_name: Option<String>,
-    },
+    /// Enter the context by spawning a new recursive shell.
+    #[clap(short = 'r', long = "recursive")]
+    pub recursive: bool,
 
-    /// Change the namespace in which the current shell operates. The namespace change does
-    /// not affect other shells.
-    #[clap(name = "ns")]
-    Namespace {
-        /// Enter the namespace by spawning a new recursive shell.
-        #[clap(short = 'r', long = "recursive")]
-        recursive: bool,
+    /// Update the global kubeconfig instead of spawning a shell.
+    #[clap(short = 'g', long = "global")]
+    pub global: bool,
 
-        /// Unsets the namespace in the currently active context.
-        #[clap(short = 'u', long = "unset")]
-        unset: bool,
+    /// Unsets the namespace in the currently active context.
+    #[clap(short = 'u', long = "unset")]
+    pub unset: bool,
 
-        /// Name of the namespace to enter. Use '-' to switch back to the previous namespace.
-        namespace_name: Option<String>,
-    },
+    /// Name of the context to enter. Use '-' to switch back to the previous context.
+    #[clap(value_name = "CONTEXT")]
+    pub context_name: Option<String>,
+}
+
+#[derive(Debug, Parser)]
+pub enum SubCommand {
 
     /// View info about the current kubie shell, such as the context name and the
     /// current namespace.
     #[clap(name = "info")]
     Info(KubieInfo),
-
-    /// Execute a command inside of the given context and namespace.
-    #[clap(name = "exec", trailing_var_arg = true)]
-    Exec {
-        /// Name of the context in which to run the command.
-        context_name: String,
-        /// Namespace in which to run the command. This is mandatory to avoid potential errors.
-        namespace_name: String,
-        /// Exit early if a command fails when using a wildcard context.
-        #[clap(short = 'e', long = "exit-early")]
-        exit_early: bool,
-        /// Overrides behavior.print_context_in_exec in Kubie settings file.
-        #[clap(value_enum, long = "context-headers")]
-        context_headers_flag: Option<ContextHeaderBehavior>,
-        /// Command to run as well as its arguments.
-        args: Vec<String>,
-    },
 
     /// Prints the path to an isolated configuration file for a context and namespace.
     #[clap(name = "export")]
