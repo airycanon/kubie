@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::BufReader;
+use std::io::{self, BufReader, IsTerminal};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -31,11 +31,19 @@ pub fn expanduser(path: &str) -> String {
 
 #[derive(Default, Debug, Deserialize)]
 pub struct Fzf {
+    #[serde(default = "def_bool_true")]
     pub mouse: bool,
+    #[serde(default)]
     pub reverse: bool,
+    #[serde(default)]
     pub ignore_case: bool,
+    #[serde(default)]
     pub info_hidden: bool,
+    #[serde(default)]
+    pub height: Option<String>,
+    #[serde(default)]
     pub prompt: Option<String>,
+    #[serde(default)]
     pub color: Option<String>,
 }
 
@@ -163,6 +171,10 @@ impl Default for Prompt {
 pub struct Behavior {
     #[serde(default)]
     pub validate_namespaces: ValidateNamespacesBehavior,
+    #[serde(default)]
+    pub print_context_in_exec: ContextHeaderBehavior,
+    #[serde(default = "def_bool_false")]
+    pub allow_multiple_context_patterns: bool,
 }
 
 #[derive(Debug, Deserialize, Default)]

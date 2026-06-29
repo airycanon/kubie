@@ -1,4 +1,7 @@
 # Kubie
+> [!IMPORTANT]
+> Please see issue [#385](https://github.com/sbstp/kubie/issues/385) regarding the future of Kubie development.
+
 <img src="./assets/logo.svg" align="right"/>
 
 `kubie` is an alternative to `kubectx`, `kubens` and the `k on` prompt modification script. It offers context switching,
@@ -38,31 +41,22 @@ You can also install `kubie` from [MacPorts](https://www.macports.org) by runnin
 There is a `kubie` Nix package maintained by @illiusdope that you can install.
 
 ### Arch Linux
-`kubie` is available in the [extra repository](https://archlinux.org/packages/extra/x86_64/kubie/) and it can be installed by running `pacman -S kubie`.
+`kubie` is available in the [extra repository](https://archlinux.org/packages/extra/x86_64/kubie/), and it can be installed by running `pacman -S kubie`.
 
 ### Autocompletion
 
-#### Bash
+Autocompletion can be enabled by adding one of the following lines to your shell's configuration file, e.g., `~/.bashrc`
+or `~/.zshrc`:
 
-If you want autocompletion for `kubie ctx`, `kubie ns` and `kubie exec`, please install this script:
-```bash
-sudo cp ./completion/kubie.bash /etc/bash_completion.d/kubie
+```sh
+# Bash / Zsh / others
+source <(kubie generate-completion)
+# Fish
+kubie generate-completion fish | source
 ```
 
-Then spawn new shell or source copied file:
-```bash
-. /etc/bash_completion.d/kubie
-```
-
-#### Fish
-
-Install the completions script [kubie.fish](completion/kubie.fish) by copying it, eg.:
-
-```bash
-cp completion/kubie.fish ~/.config/fish/completions/
-```
-
-Then reopen fish or source the file.
+See the [clap-complete docs](https://docs.rs/clap_complete/latest/clap_complete/aot/enum.Shell.html) for all supported
+shells.
 
 ## Usage
 Selectable menus will be available when using `kubie ctx` and `kubie ns`.
@@ -71,7 +65,7 @@ Selectable menus will be available when using `kubie ctx` and `kubie ns`.
 
 * `kubie ctx` display a selectable menu of contexts
 * `kubie ctx <context>` switch the current shell to the given context (spawns a shell if not a kubie shell)
-* `kubie ctx -` switch back to the previous context
+* `kubie ctx -` switch back to the previous context (session history inside a kubie shell, last globally-used context otherwise)
 * `kubie ctx <context> -r` spawn a recursive shell in the given context
 * `kubie ctx <context> -n <namespace>` spawn a shell in the given context and namespace
 * `kubie ns` display a selectable menu of namespaces
@@ -175,6 +169,13 @@ behavior:
     # Default: auto
     print_context_in_exec: auto
 
+    # Parse the CONTEXT_NAME argument to `kubie exec` and `kubie export` as a
+    # space-delimited list, allowing multiple patterns to be specified.
+    # Example:
+    #   kubie exec 'dev-* pre-* staging-1 prod-2' kube-system -- kubectl get po
+    # Default: false
+    allow_multiple_context_patterns: false
+
 # Optional start and stop hooks
 hooks:
     # A command hook to run when a CTX is started.  
@@ -189,6 +190,38 @@ hooks:
     stop_ctx: >
         echo -en "\033]1; $SHELL \007"
 
+# Customize drop-down skim menu display options.
+# Kubie uses skim as fzf-compatible Rust library for interactive menus.
+fzf:
+    # Enable mouse support in the selectable menu.
+    # Default: true
+    mouse: true
+
+    # Reverse the layout of the menu (show prompt at top).
+    # Default: false
+    reverse: false
+
+    # Enable case-insensitive search.
+    # Default: false
+    ignore_case: false
+
+    # Hide the info line (match count).
+    # Default: false
+    info_hidden: false
+
+    # Set the height of the menu. Can be a percentage (e.g., "50%") or a fixed
+    # number of rows (e.g., "20").
+    # Default: unset (uses full screen)
+    height: "50%"
+
+    # Customize the prompt string.
+    # Default: unset
+    prompt: "> "
+
+    # Set a color scheme. See skim documentation for color format.
+    # See more option in skim docs: https://github.com/skim-rs/skim?tab=readme-ov-file#color-scheme
+    # Default: unset
+    color: "dark"
 ```
 
 ## For distro maintainers

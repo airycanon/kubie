@@ -10,12 +10,13 @@ keywords = ["kubernetes", "kubectx", "kubens"]
 license = "Zlib"
 name = "kubie"
 readme = "README.md"
-repository = "https://github.com/sbstp/kubie"
-version = "0.27.0"
+repository = "https://github.com/kubie-org/kubie"
+version = "0.28.0"
 
 [dependencies]
 anyhow = "1"
-clap = { version = "4.5.43", features = ["derive"] }
+clap = { version = "4.6.1", features = ["derive"] }
+clap_complete = "4.6.5"
 cfg-if = "1"
 dirs = "6"
 fs2 = "0.4"
@@ -25,14 +26,14 @@ libc = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"
-signal-hook = "0.3"
+signal-hook = "0.4"
 tempfile = "3"
-which = "7"
+which = "8"
 wildmatch = "2"
-skim = "0.20"
+skim = { version = "4.7.0", default-features = false }
 
 [target.arm-unknown-linux-musleabi.dependencies]
-aws-lc-rs = { version = "1.13", default-features = false, features = [
+aws-lc-rs = { version = "1.17", default-features = false, features = [
     "aws-lc-sys",
     "prebuilt-nasm",
     "bindgen",
@@ -41,7 +42,7 @@ aws-lc-rs = { version = "1.13", default-features = false, features = [
 [dependencies.attohttpc]
 default-features = false
 features = ["compress", "json", "tls-rustls-native-roots"]
-version = "0.30.1"
+version = "0.31.0"
 optional = true
 
 [features]
