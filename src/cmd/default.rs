@@ -1,5 +1,4 @@
 use anyhow::Result;
-use skim::SkimOptions;
 
 use crate::cmd::meta::DefaultArgs;
 use crate::settings::Settings;
@@ -18,20 +17,8 @@ pub fn default(settings: &Settings, args: DefaultArgs) -> Result<()> {
             args.global,
         ),
         // kubie -n <namespace> (switch namespace only)
-        (None, Some(_)) => super::namespace::namespace(
-            settings,
-            args.namespace_name,
-            args.recursive,
-            args.unset,
-        ),
+        (None, Some(_)) => super::namespace::namespace(settings, args.namespace_name, args.recursive, args.unset),
         // kubie (no arguments, show interactive selector)
-        (None, None) => super::context::context(
-            settings,
-            None,
-            None,
-            args.kubeconfigs,
-            args.recursive,
-            args.global,
-        ),
+        (None, None) => super::context::context(settings, None, None, args.kubeconfigs, args.recursive, args.global),
     }
 }

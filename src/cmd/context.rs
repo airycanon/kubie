@@ -89,5 +89,12 @@ pub fn context(
         },
     };
 
-    enter_context(settings, installed, &context_name, namespace_name.as_deref(), recursive, global)
+    enter_context(
+        settings,
+        installed,
+        &context_name,
+        namespace_name.as_deref(),
+        recursive,
+        global,
+    )
 }

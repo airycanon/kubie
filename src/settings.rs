@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::{self, BufReader, IsTerminal};
+use std::io::BufReader;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -171,8 +171,6 @@ impl Default for Prompt {
 pub struct Behavior {
     #[serde(default)]
     pub validate_namespaces: ValidateNamespacesBehavior,
-    #[serde(default)]
-    pub print_context_in_exec: ContextHeaderBehavior,
     #[serde(default = "def_bool_false")]
     pub allow_multiple_context_patterns: bool,
 }

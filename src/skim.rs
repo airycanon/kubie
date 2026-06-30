@@ -9,10 +9,7 @@ use crate::settings::Fzf;
 fn build_options(fzf: &Fzf) -> Result<skim::SkimOptions> {
     let mut options = SkimOptionsBuilder::default();
 
-    options
-        .no_multi(true)
-        .no_mouse(!fzf.mouse)
-        .reverse(fzf.reverse);
+    options.no_multi(true).no_mouse(!fzf.mouse).reverse(fzf.reverse);
 
     if let Some(color) = &fzf.color {
         options.color(color.clone());

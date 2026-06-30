@@ -116,7 +116,11 @@ impl Installed {
             .collect()
     }
 
-    pub fn get_contexts_matching(&self, pattern: &str, allow_multiple_context_patterns: bool) -> Vec<&Sourced<NamedContext>> {
+    pub fn get_contexts_matching(
+        &self,
+        pattern: &str,
+        allow_multiple_context_patterns: bool,
+    ) -> Vec<&Sourced<NamedContext>> {
         let mut result = vec![];
 
         let patterns = if allow_multiple_context_patterns {
@@ -181,7 +185,14 @@ impl Installed {
         let str = mapping.get(key).unwrap().as_str().expect("value should be a string");
         let path = Path::new(str);
         if !path.is_absolute() {
-            mapping.insert(key.into(), parent.join(path).to_str().expect("path should be a valid unicode string").into());
+            mapping.insert(
+                key.into(),
+                parent
+                    .join(path)
+                    .to_str()
+                    .expect("path should be a valid unicode string")
+                    .into(),
+            );
         }
     }
 
@@ -198,7 +209,10 @@ impl Installed {
             .ok_or_else(|| anyhow!("Could not find context {}", context_name))?;
 
         context_src.item.context.namespace = namespace_name.map(Into::into);
-        let kubeconfig_dir = context_src.source.parent().expect("kubeconfig path should have a parent dir");
+        let kubeconfig_dir = context_src
+            .source
+            .parent()
+            .expect("kubeconfig path should have a parent dir");
 
         let cluster_src = self
             .find_cluster_by_name(&context_src.item.context.cluster, &context_src.source)
@@ -321,14 +335,15 @@ pub fn get_default_kubeconfig_path() -> Result<PathBuf> {
         let first_path = original_kubeconfig.split(':').next().unwrap_or(&original_kubeconfig);
         return Ok(PathBuf::from(first_path));
     }
-    
+
     // If not in a kubie environment, use the current KUBECONFIG
     if let Ok(kubeconfig_env) = env::var("KUBECONFIG") {
         let first_path = kubeconfig_env.split(':').next().unwrap_or(&kubeconfig_env);
         Ok(PathBuf::from(first_path))
     } else {
         // Fall back to default ~/.kube/config
-        let home = env::var("HOME").or_else(|_| env::var("USERPROFILE"))
+        let home = env::var("HOME")
+            .or_else(|_| env::var("USERPROFILE"))
             .context("Could not find home directory")?;
         Ok(PathBuf::from(home).join(".kube").join("config"))
     }

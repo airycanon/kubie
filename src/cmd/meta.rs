@@ -40,7 +40,6 @@ pub struct DefaultArgs {
 
 #[derive(Debug, Parser)]
 pub enum SubCommand {
-
     /// View info about the current kubie shell, such as the context name and the
     /// current namespace.
     #[clap(name = "info")]
