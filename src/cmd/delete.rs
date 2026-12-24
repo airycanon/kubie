@@ -1,6 +1,6 @@
 use anyhow::Result;
 
-use crate::cmd::{select_or_list_context, SelectResult};
+use crate::cmd::{SelectResult, select_or_list_context};
 use crate::kubeconfig;
 use crate::settings::Settings;
 

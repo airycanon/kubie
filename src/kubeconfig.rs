@@ -6,7 +6,7 @@ use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use anyhow::{anyhow, bail, Context as _, Result};
+use anyhow::{Context as _, Result, anyhow, bail};
 use serde::{Deserialize, Serialize};
 use wildmatch::WildMatch;
 use yaml_serde::{Mapping, Value};
@@ -74,10 +74,10 @@ pub struct Installed {
 
 impl KubeConfig {
     pub fn write_to_file(&self, path: &Path) -> anyhow::Result<()> {
-        if let Some(parent) = path.parent() {
-            if !parent.as_os_str().is_empty() {
-                fs::create_dir_all(parent).context("could not create parent directory")?;
-            }
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            fs::create_dir_all(parent).context("could not create parent directory")?;
         }
         let file = fs::OpenOptions::new()
             .write(true)
@@ -197,10 +197,10 @@ impl Installed {
             return;
         }
         let path = Path::new(raw);
-        if !path.is_absolute() {
-            if let Some(abs) = parent.join(path).to_str() {
-                mapping.insert(key.into(), abs.into());
-            }
+        if !path.is_absolute()
+            && let Some(abs) = parent.join(path).to_str()
+        {
+            mapping.insert(key.into(), abs.into());
         }
     }
 

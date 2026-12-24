@@ -1,6 +1,6 @@
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 
-use crate::cmd::{select_or_list_namespace, SelectResult};
+use crate::cmd::{SelectResult, select_or_list_namespace};
 use crate::kubeconfig;
 use crate::kubectl;
 use crate::session::Session;

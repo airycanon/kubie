@@ -2,7 +2,7 @@ use std::env;
 use std::process::Command;
 use std::str;
 
-use anyhow::{anyhow, Context};
+use anyhow::{Context, anyhow};
 
 use crate::kubeconfig::KubeConfig;
 

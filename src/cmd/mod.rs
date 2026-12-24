@@ -1,6 +1,6 @@
 use std::io::{self, IsTerminal};
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use yaml_serde::Value;
 
 use crate::kubeconfig::{self, Installed};

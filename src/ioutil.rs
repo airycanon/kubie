@@ -7,7 +7,7 @@ use std::{
 
 use anyhow::{Context, Result};
 use fs2::FileExt;
-use serde::{de::DeserializeOwned, Serialize};
+use serde::{Serialize, de::DeserializeOwned};
 
 pub fn read_json<P, T>(path: P) -> Result<T>
 where

@@ -3,10 +3,10 @@ use std::fmt::Display;
 use std::path::PathBuf;
 use std::process::Command;
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 use which::which;
 
-use crate::cmd::{select_or_list_context, SelectResult};
+use crate::cmd::{SelectResult, select_or_list_context};
 use crate::kubeconfig;
 use crate::settings::Settings;
 

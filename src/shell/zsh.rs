@@ -166,10 +166,10 @@ pub fn spawn_shell(info: &ShellSpawnInfo) -> Result<()> {
     write_startup_files(dir.path(), info)?;
 
     let mut cmd = Command::new("zsh");
-    if let Ok(orig_zdotdir) = env::var("ZDOTDIR") {
-        if !orig_zdotdir.is_empty() {
-            cmd.env("_KUBIE_ORIG_ZDOTDIR", orig_zdotdir);
-        }
+    if let Ok(orig_zdotdir) = env::var("ZDOTDIR")
+        && !orig_zdotdir.is_empty()
+    {
+        cmd.env("_KUBIE_ORIG_ZDOTDIR", orig_zdotdir);
     }
     cmd.env("ZDOTDIR", dir.path());
     info.env_vars.apply(&mut cmd);

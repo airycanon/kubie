@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::ffi::OsString;
 use std::process::Command;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 
-use self::detect::{detect, ShellKind};
+use self::detect::{ShellKind, detect};
 use crate::kubeconfig::KubeConfig;
 use crate::session::Session;
 use crate::settings::Settings;

@@ -1,6 +1,6 @@
 use anyhow::Result;
 
-use crate::cmd::{select_or_list_context, SelectResult};
+use crate::cmd::{SelectResult, select_or_list_context};
 use crate::kubeconfig::{self, Installed};
 use crate::kubectl;
 use crate::session::Session;
@@ -42,12 +42,12 @@ fn enter_context(
         kubeconfig.contexts[0].context.namespace.as_deref(),
     )?;
 
-    if settings.behavior.validate_namespaces.can_list_namespaces() {
-        if let Some(namespace_name) = namespace_name {
-            let namespaces = kubectl::get_namespaces(Some(&kubeconfig))?;
-            if !namespaces.iter().any(|x| x == namespace_name) {
-                eprintln!("Warning: namespace {namespace_name} does not exist.");
-            }
+    if settings.behavior.validate_namespaces.can_list_namespaces()
+        && let Some(namespace_name) = namespace_name
+    {
+        let namespaces = kubectl::get_namespaces(Some(&kubeconfig))?;
+        if !namespaces.iter().any(|x| x == namespace_name) {
+            eprintln!("Warning: namespace {namespace_name} does not exist.");
         }
     }
 
@@ -55,7 +55,7 @@ fn enter_context(
         // Global mode: write to default kubeconfig location
         let global_path = kubeconfig::get_default_kubeconfig_path()?;
         kubeconfig.write_to_file(global_path.as_path())?;
-        println!("Global kubeconfig updated to context: {}", &kubeconfig.contexts[0].name);
+        println!("Global kubeconfig updated to context: {}", kubeconfig.contexts[0].name);
     } else if vars::is_kubie_active() && !recursive {
         let path = kubeconfig::get_kubeconfig_path()?;
         kubeconfig.write_to_file(path.as_path())?;

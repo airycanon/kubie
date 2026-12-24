@@ -1,7 +1,7 @@
 use std::process::Command;
 use std::str;
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{Context, Result, anyhow};
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum ShellKind {
