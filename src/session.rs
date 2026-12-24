@@ -57,12 +57,13 @@ impl Session {
         self.add_history_entry(&ctx, ns.as_deref());
 
         State::modify(|s| {
-            if ns.is_some() {
-                s.namespace_history.insert(ctx.clone(), ns);
-            }
-            s.last_context = Some(ctx);
+            s.record_context(ctx, ns);
             Ok(())
         })
+    }
+
+    pub fn current_context(&self) -> Option<&str> {
+        self.history.last().map(|entry| entry.context.as_str())
     }
 
     pub fn get_last_context(&self) -> Option<&HistoryEntry> {

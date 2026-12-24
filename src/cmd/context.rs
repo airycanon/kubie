@@ -25,8 +25,8 @@ fn enter_context(
             // Inside a kubie shell: switch to the previous context from session history
             let ns = namespace_name.or(previous.namespace.as_deref());
             installed.make_kubeconfig_for_context(&previous.context, ns)?
-        } else if let Some(ref last) = state.last_context {
-            // Outside a kubie shell: fall back to the last globally-used context
+        } else if let Some(last) = state.fallback_last_context(session.current_context()) {
+            // Outside a kubie shell (or first context of a new shell): fall back to global history
             let ns = namespace_name.or_else(|| state.namespace_history.get(last).and_then(|s| s.as_deref()));
             installed.make_kubeconfig_for_context(last, ns)?
         } else {
