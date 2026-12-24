@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::env;
-use std::fs::{self, File, Permissions};
+use std::fs::{self, Permissions};
 use std::io::BufWriter;
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -74,7 +74,18 @@ pub struct Installed {
 
 impl KubeConfig {
     pub fn write_to_file(&self, path: &Path) -> anyhow::Result<()> {
-        let file = File::create(path).context("could not write file")?;
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent).context("could not create parent directory")?;
+            }
+        }
+        let file = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(path)
+            .context("could not write file")?;
         fs::set_permissions(path, Permissions::from_mode(0o600))?;
 
         let buffer = BufWriter::new(file);
@@ -178,21 +189,18 @@ impl Installed {
         Ok(())
     }
 
-    fn make_path_absolute(mapping: &mut Mapping, key: &str, parent: &Path) {
-        if !mapping.contains_key(key) {
+    pub(crate) fn make_path_absolute(mapping: &mut Mapping, key: &str, parent: &Path) {
+        let Some(raw) = mapping.get(key).and_then(Value::as_str) else {
+            return;
+        };
+        if raw.is_empty() {
             return;
         }
-        let str = mapping.get(key).unwrap().as_str().expect("value should be a string");
-        let path = Path::new(str);
+        let path = Path::new(raw);
         if !path.is_absolute() {
-            mapping.insert(
-                key.into(),
-                parent
-                    .join(path)
-                    .to_str()
-                    .expect("path should be a valid unicode string")
-                    .into(),
-            );
+            if let Some(abs) = parent.join(path).to_str() {
+                mapping.insert(key.into(), abs.into());
+            }
         }
     }
 
@@ -261,7 +269,7 @@ impl Installed {
     }
 }
 
-fn load_kubeconfigs<I, P>(kubeconfigs: I) -> Result<Installed>
+pub fn load<I, P>(kubeconfigs: I) -> Result<Installed>
 where
     I: IntoIterator<Item = P>,
     P: AsRef<Path>,
@@ -305,7 +313,7 @@ where
 }
 
 pub fn get_installed_contexts(settings: &Settings) -> Result<Installed> {
-    let installed = load_kubeconfigs(settings.get_kube_configs_paths()?)?;
+    let installed = load(settings.get_kube_configs_paths()?)?;
     if installed.contexts.is_empty() {
         bail!("Could not find any contexts in the Kubie kubeconfig directories!");
     }
@@ -313,7 +321,7 @@ pub fn get_installed_contexts(settings: &Settings) -> Result<Installed> {
 }
 
 pub fn get_kubeconfigs_contexts(kubeconfigs: &Vec<String>) -> Result<Installed> {
-    let installed = load_kubeconfigs(kubeconfigs)?;
+    let installed = load(kubeconfigs)?;
     if installed.contexts.is_empty() {
         bail!("Could not find any contexts in the given set of files!");
     }

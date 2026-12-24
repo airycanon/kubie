@@ -70,6 +70,10 @@ impl Settings {
         format!("{}/.kube/kubie.yaml", home_dir())
     }
 
+    pub fn kubie_configs_dir() -> PathBuf {
+        PathBuf::from(format!("{}/.kube/kubie", home_dir()))
+    }
+
     pub fn load() -> Result<Settings> {
         let settings_path_str = Self::path();
         let settings_path = Path::new(&settings_path_str);

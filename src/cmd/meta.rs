@@ -54,6 +54,10 @@ pub enum SubCommand {
         namespace_name: String,
     },
 
+    /// Import a Kubernetes config file into ~/.kube/kubie/.
+    #[clap(name = "import")]
+    Import(ImportCommand),
+
     /// Check the Kubernetes config files for issues.
     #[clap(name = "lint")]
     Lint,
@@ -88,6 +92,17 @@ pub enum SubCommand {
     /// configuration file to enable completion automatically.
     #[clap(name = "generate-completion")]
     GenerateCompletion(GenerateCompletionCommand),
+}
+
+#[derive(Debug, PartialEq, Eq, Parser)]
+pub struct ImportCommand {
+    /// Path to the kubeconfig file to import, or '-' to read from stdin.
+    pub file: String,
+    /// Optional new name for the imported context (only valid for single-context files).
+    pub name: Option<String>,
+    /// Overwrite existing target files in ~/.kube/kubie/.
+    #[clap(short = 'f', long = "force")]
+    pub force: bool,
 }
 
 #[derive(Debug, Parser)]
@@ -133,5 +148,57 @@ fn determine_shell(command: GenerateCompletionCommand) -> Shell {
     } else {
         eprintln!("Could not determine shell from environment. Please specify the shell.");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn verify_cli() {
+        Kubie::command().debug_assert();
+    }
+
+    fn parse_import(args: &[&str]) -> ImportCommand {
+        match Kubie::try_parse_from(args).unwrap().command {
+            Some(SubCommand::Import(cmd)) => cmd,
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn parse_import_args() {
+        assert_eq!(
+            parse_import(&["kubie", "import", "kube.yaml"]),
+            ImportCommand {
+                file: "kube.yaml".into(),
+                name: None,
+                force: false,
+            }
+        );
+
+        assert_eq!(
+            parse_import(&["kubie", "import", "-", "prod", "--force"]),
+            ImportCommand {
+                file: "-".into(),
+                name: Some("prod".into()),
+                force: true,
+            }
+        );
+
+        assert_eq!(
+            parse_import(&["kubie", "import", "-f", "kube.yaml", "staging"]),
+            ImportCommand {
+                file: "kube.yaml".into(),
+                name: Some("staging".into()),
+                force: true,
+            }
+        );
+
+        // Root `-f` must remain kubeconfigs, not import's `--force`.
+        let parsed = Kubie::try_parse_from(["kubie", "-f", "kube.yaml"]).unwrap();
+        assert!(parsed.command.is_none());
+        assert_eq!(parsed.default_args.kubeconfigs, vec!["kube.yaml"]);
     }
 }

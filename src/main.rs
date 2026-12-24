@@ -30,6 +30,9 @@ fn main() -> Result<()> {
         }) => {
             cmd::export::export(&settings, context_name, namespace_name)?;
         }
+        Some(SubCommand::Import(cmd)) => {
+            cmd::import::import(&settings, cmd)?;
+        }
         Some(SubCommand::Lint) => {
             cmd::lint::lint(&settings)?;
         }
