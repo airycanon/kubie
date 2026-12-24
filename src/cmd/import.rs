@@ -5,7 +5,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, bail, Context as _, Result};
-use serde_yaml::Value;
+use yaml_serde::Value;
 
 use crate::cmd::meta::ImportCommand;
 use crate::ioutil;
@@ -23,7 +23,7 @@ pub fn import(settings: &Settings, cmd: ImportCommand) -> Result<()> {
 
 fn read_source(file: &str) -> Result<(KubeConfig, Option<PathBuf>)> {
     if file == "-" {
-        let config = serde_yaml::from_reader(io::stdin().lock()).context("Could not parse kubeconfig from stdin")?;
+        let config = yaml_serde::from_reader(io::stdin().lock()).context("Could not parse kubeconfig from stdin")?;
         return Ok((config, env::current_dir().ok()));
     }
 
@@ -198,7 +198,7 @@ mod tests {
     use crate::settings::Configs;
 
     fn sample_multi() -> KubeConfig {
-        serde_yaml::from_str(
+        yaml_serde::from_str(
             r#"
 apiVersion: v1
 kind: Config

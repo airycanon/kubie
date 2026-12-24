@@ -8,8 +8,8 @@ use std::rc::Rc;
 
 use anyhow::{anyhow, bail, Context as _, Result};
 use serde::{Deserialize, Serialize};
-use serde_yaml::{Mapping, Value};
 use wildmatch::WildMatch;
+use yaml_serde::{Mapping, Value};
 
 use crate::ioutil;
 use crate::settings::Settings;
@@ -89,7 +89,7 @@ impl KubeConfig {
         fs::set_permissions(path, Permissions::from_mode(0o600))?;
 
         let buffer = BufWriter::new(file);
-        serde_yaml::to_writer(buffer, self)?;
+        yaml_serde::to_writer(buffer, self)?;
         Ok(())
     }
 }

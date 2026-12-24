@@ -1,7 +1,7 @@
 use std::io::{self, IsTerminal};
 
 use anyhow::{bail, Context, Result};
-use serde_yaml::Value;
+use yaml_serde::Value;
 
 use crate::kubeconfig::{self, Installed};
 use crate::kubectl;
