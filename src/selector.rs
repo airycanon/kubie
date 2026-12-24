@@ -337,6 +337,7 @@ pub fn select(options: &SelectOptions<'_>, items: Vec<SelectItem>) -> Result<Opt
     };
 
     terminal.clear()?;
+    execute!(io::stdout(), crossterm::cursor::MoveToColumn(0))?;
     terminal.show_cursor()?;
     Ok(result)
 }
