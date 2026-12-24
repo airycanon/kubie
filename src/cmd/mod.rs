@@ -1,10 +1,14 @@
 use std::io::{self, IsTerminal};
 
 use anyhow::{bail, Context, Result};
+use serde_yaml::Value;
 
-use crate::kubeconfig::Installed;
+use crate::kubeconfig::{self, Installed};
 use crate::kubectl;
+use crate::selector::{self, SelectItem, SelectOptions};
 use crate::settings::Fzf;
+use crate::state::State;
+use crate::vars;
 
 pub mod context;
 pub mod default;
@@ -25,27 +29,80 @@ pub enum SelectResult {
     Selected(String),
 }
 
+fn format_server(raw: Option<&str>) -> String {
+    let Some(server) = raw.map(str::trim).filter(|s| !s.is_empty()) else {
+        return "-".to_string();
+    };
+    server
+        .strip_prefix("https://")
+        .unwrap_or(server)
+        .trim_end_matches('/')
+        .to_string()
+}
+
+fn current_active_context_and_ns() -> (Option<String>, Option<String>) {
+    if !vars::is_kubie_active() {
+        return (None, None);
+    }
+    let Ok(cfg) = kubeconfig::get_current_config() else {
+        return (None, None);
+    };
+    let Some(ctx) = cfg.contexts.first() else {
+        return (None, None);
+    };
+    (Some(ctx.name.clone()), ctx.context.namespace.clone())
+}
+
 pub fn select_or_list_context(fzf: &Fzf, installed: &mut Installed) -> Result<SelectResult> {
     installed.contexts.sort_by(|a, b| a.item.name.cmp(&b.item.name));
-    let mut context_names: Vec<_> = installed.contexts.iter().map(|c| c.item.name.clone()).collect();
 
-    if context_names.is_empty() {
+    if installed.contexts.is_empty() {
         bail!("No contexts found");
     }
-    if context_names.len() == 1 {
-        return Ok(SelectResult::Selected(context_names[0].clone()));
+    if installed.contexts.len() == 1 {
+        return Ok(SelectResult::Selected(installed.contexts[0].item.name.clone()));
     }
 
     if io::stdout().is_terminal() {
-        // NOTE: skim shows the list of context names in reverse order
-        context_names.reverse();
-        match crate::skim::select(fzf, context_names)? {
+        let state = State::load().unwrap_or_default();
+        let (active_ctx, _) = current_active_context_and_ns();
+
+        let items: Vec<SelectItem> = installed
+            .contexts
+            .iter()
+            .map(|ctx_src| {
+                let name = &ctx_src.item.name;
+                let server = installed
+                    .find_cluster_by_name(&ctx_src.item.context.cluster, &ctx_src.source)
+                    .and_then(|c| c.item.cluster.get("server"))
+                    .and_then(Value::as_str);
+                let namespace = state
+                    .namespace_history
+                    .get(name)
+                    .and_then(|ns| ns.as_deref())
+                    .or(ctx_src.item.context.namespace.as_deref())
+                    .unwrap_or("-");
+
+                SelectItem {
+                    value: name.clone(),
+                    columns: vec![name.clone(), format_server(server), namespace.to_string()],
+                    active: active_ctx.as_deref() == Some(name.as_str()),
+                }
+            })
+            .collect();
+
+        let options = SelectOptions {
+            headers: &["CONTEXT", "SERVER", "NAMESPACE"],
+            searchable_columns: &[0, 1],
+            fzf,
+        };
+        match selector::select(&options, items)? {
             Some(name) => Ok(SelectResult::Selected(name)),
             None => Ok(SelectResult::Cancelled),
         }
     } else {
-        for c in context_names {
-            println!("{c}");
+        for c in &installed.contexts {
+            println!("{}", c.item.name);
         }
         Ok(SelectResult::Listed)
     }
@@ -64,9 +121,25 @@ pub fn select_or_list_namespace(fzf: &Fzf, namespaces: Option<Vec<String>>) -> R
     }
 
     if io::stdout().is_terminal() {
-        // NOTE: skim shows the list of namespaces in reverse order
-        namespaces.reverse();
-        match crate::skim::select(fzf, namespaces)? {
+        let (_, active_ns) = current_active_context_and_ns();
+        let items: Vec<SelectItem> = namespaces
+            .into_iter()
+            .map(|ns| {
+                let active = active_ns.as_deref() == Some(ns.as_str());
+                SelectItem {
+                    value: ns.clone(),
+                    columns: vec![ns],
+                    active,
+                }
+            })
+            .collect();
+
+        let options = SelectOptions {
+            headers: &["NAMESPACE"],
+            searchable_columns: &[0],
+            fzf,
+        };
+        match selector::select(&options, items)? {
             Some(name) => Ok(SelectResult::Selected(name)),
             None => Ok(SelectResult::Cancelled),
         }

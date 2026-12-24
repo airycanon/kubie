@@ -8,10 +8,10 @@ mod cmd;
 mod ioutil;
 mod kubeconfig;
 mod kubectl;
+mod selector;
 mod session;
 mod settings;
 mod shell;
-mod skim;
 mod state;
 mod vars;
 

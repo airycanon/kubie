@@ -31,8 +31,10 @@ pub fn expanduser(path: &str) -> String {
 
 #[derive(Default, Debug, Deserialize)]
 pub struct Fzf {
+    #[allow(dead_code)]
     #[serde(default = "def_bool_true")]
     pub mouse: bool,
+    #[allow(dead_code)]
     #[serde(default)]
     pub reverse: bool,
     #[serde(default)]
@@ -43,6 +45,7 @@ pub struct Fzf {
     pub height: Option<String>,
     #[serde(default)]
     pub prompt: Option<String>,
+    #[allow(dead_code)]
     #[serde(default)]
     pub color: Option<String>,
 }
